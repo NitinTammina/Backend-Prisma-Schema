@@ -1,0 +1,199 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js" //Output to node-modules
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+//Prisma schema for the postgresql database 
+//Edit if more tables are needed
+
+// Usertypes for queries with string constants.
+enum UserType {
+  STUDENT
+  FACULTY
+  COMPANY
+}
+
+// Models Auth.tsx on the frontend
+model User {
+  id        String    @id @default(uuid())
+  email     String    @unique
+  password  String    
+  UserType  UserType  // refers to the enums
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  profile   UserProfile?  // One to one
+
+  @@map("users") 
+
+}
+
+model UserProfile {
+  id        String    @id @default(uuid()) // Different from user 
+  userId    String    @unique
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade) // Important connects our user table with the UserProfile
+  
+  firstName       String  
+  lastName        String 
+  preferredName   String? // ? means optional 
+  headline        String?
+  currentLocation String?
+  bio             String?
+  profileImageUrl String?
+  phone           String?
+  gender          String?
+  pronouns        String?
+  birthdate       String?
+  hometown        String?
+  ethnicity       String?
+  major           String?
+  skills          String[]
+  company         String?
+  position        String?
+  website         String?
+  github          String?
+  linkedin        String?
+  twitter         String?
+  instagram       String?
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  projects        Project[]
+  opportunities   Opportunity[]
+  education       Education[]
+  email_addresses EmailAddress[]
+
+  @@map("user_profiles")
+
+
+}
+
+model Project {
+
+  id          String    @id @default(uuid())
+  title       String
+  description String
+  category    String
+  status      String
+  faculty     String?
+  verified    Boolean   @default(false)
+  verifiedBy  String?
+
+  imageUrl     String?
+  githubLink   String?
+  liveLink     String?
+  technologies String[]
+  students     Json[]
+  userId       String
+  createdBy  UserProfile    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@map("projects")
+
+}
+
+model Opportunity {
+
+  id          String    @id @default(uuid())
+  title       String    
+  description String
+  type        String
+  category    String
+  company     String
+  duration    String
+  location    String
+  
+  requirements     String[]
+  applicationLink  String?
+  applicationEmail String?
+  postedBy         String
+
+  userId      String
+  createdBy   UserProfile   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@map("opportunities")
+
+}
+
+model Feature {
+
+  id          String    @id @default(uuid())
+  title       String
+  description String 
+  icon        String
+
+  @@map("features")
+}
+
+model NavLink {
+
+  id           String    @id @default(uuid())
+  title        String
+  path         String
+  icon         String
+  requiresAuth Boolean   @default(false) 
+
+  @@map("nav_link")
+}
+
+model HeroContent {
+  id          String @id @default(uuid())
+  title       String
+  description String
+  userTypes   Json   
+
+  @@map("hero_content")
+}
+
+model CtaSection {
+  id          String @id @default(uuid())
+  title       String
+  description String
+  buttons     Json   
+
+  @@map("cta_section")
+}
+
+model Education {
+  id           String      @id @default(uuid())
+  profileId    String     
+  profile      UserProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  
+  school       String
+  degree       String
+  fieldOfStudy String
+  startDate    String      
+  endDate      String      
+  location     String
+  
+  createdAt    DateTime @default(now())
+
+  @@map("education")
+}
+
+model EmailAddress {
+  id        String      @id @default(uuid())
+  profileId String
+  profile   UserProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  email     String     
+  isPrimary Boolean @default(false)  
+  verified  Boolean @default(false)  
+  
+  createdAt DateTime @default(now())
+
+  @@map("email_addresses")
+}
